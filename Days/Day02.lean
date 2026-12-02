@@ -3,30 +3,30 @@ import Aoc2026
 def day := 2
 
 inductive Color
-| Red
-| Orange
-| Yellow
-| Green
-| Blue
-| Violet
+| red
+| orange
+| yellow
+| green
+| blue
+| violet
 deriving Repr
 
 instance : ToString Color where
   toString
-  | Color.Red => "r"
-  | Color.Orange=> "o"
-  | Color.Yellow => "y"
-  | Color.Green => "g"
-  | Color.Blue => "b"
-  | Color.Violet => "v"
+  | Color.red => "r"
+  | Color.orange=> "o"
+  | Color.yellow => "y"
+  | Color.green => "g"
+  | Color.blue => "b"
+  | Color.violet => "v"
 
 def Color.fromChar : Char -> Option Color
-  | 'r' => Color.Red
-  | 'o' => Color.Orange
-  | 'y' => Color.Yellow
-  | 'g' => Color.Green
-  | 'b' => Color.Blue
-  | 'v' => Color.Violet
+  | 'r' => Color.red
+  | 'o' => Color.orange
+  | 'y' => Color.yellow
+  | 'g' => Color.green
+  | 'b' => Color.blue
+  | 'v' => Color.violet
   | _ => none
 
 structure PuzzleInput where
@@ -42,20 +42,20 @@ def PuzzleInput.parse (input : String) : PuzzleInput :=
 
 def waypoint (n : Fin 6) : Color :=
   match n with
-  | 0 => Color.Red
-  | 1 => Color.Orange
-  | 2 => Color.Yellow
-  | 3 => Color.Green
-  | 4 => Color.Blue 
-  | 5 => Color.Violet
+  | 0 => Color.red
+  | 1 => Color.orange
+  | 2 => Color.yellow
+  | 3 => Color.green
+  | 4 => Color.blue 
+  | 5 => Color.violet
 
 def Color.idx : Color → Fin 6
-  | Color.Red => 0
-  | Color.Orange => 1
-  | Color.Yellow => 2
-  | Color.Green => 3
-  | Color.Blue  => 4
-  | Color.Violet => 5
+  | Color.red => 0
+  | Color.orange => 1
+  | Color.yellow => 2
+  | Color.green => 3
+  | Color.blue  => 4
+  | Color.violet => 5
 
 abbrev Position := Color
 abbrev Distance := Int
@@ -67,11 +67,11 @@ def Color.distance (self next : Color) : Nat :=
 -- def PuzzleInput.distance (current : Position) (next : Position) : Int :=
 --   Int.natAbs (6 - (current.idx - next.idx : Fin 6))
 
-#eval Color.distance Color.Red Color.Orange
-#eval Color.distance Color.Orange Color.Blue
-#eval Color.distance Color.Red Color.Red
-#eval Color.distance Color.Blue Color.Violet
-#eval Color.distance Color.Violet Color.Blue
+#eval Color.distance Color.red Color.orange
+#eval Color.distance Color.orange Color.blue
+#eval Color.distance Color.red Color.red
+#eval Color.distance Color.blue Color.violet
+#eval Color.distance Color.violet Color.blue
 
 
 
@@ -81,7 +81,7 @@ def totalDistance' : List Color → Position → Distance → (Position × Dista
   | x::xs, pos, acc => totalDistance' xs x (acc + pos.distance x)
     
 def PuzzleInput.totalDistance (p : PuzzleInput) : Distance :=
-  let (_, dist) := totalDistance' p.program Color.Red 0
+  let (_, dist) := totalDistance' p.program Color.red 0
   dist
 
 -- def List.argMaxAndMax (xs : List α) (f : α → Int) : (α × Nat) :=
@@ -106,7 +106,7 @@ def maxDistanceSum' :  List Color → Position → Distance
 termination_by l _ => l.length
 
 def PuzzleInput.maxDistance (p : PuzzleInput) : Int :=
-  maxDistanceSum' p.program Color.Red
+  maxDistanceSum' p.program Color.red
 
 def PuzzleInput.solve1 (puzzle : PuzzleInput) : Int :=
   puzzle.totalDistance 
