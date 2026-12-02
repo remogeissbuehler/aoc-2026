@@ -60,21 +60,25 @@ def Color.idx : Color → Fin 6
 abbrev Position := Color
 abbrev Distance := Int
 
-def PuzzleInput.distance (current : Position) (next : Position) : Int :=
-  Int.natAbs (6 - (current.idx - next.idx : Fin 6))
+/-- Clockwise steps from `self` to `next`; same color is a full lap (6). -/
+def Color.distance (self next : Color) : Nat :=
+  6 - (self.idx - next.idx).val
 
-#eval PuzzleInput.distance Color.Red Color.Orange
-#eval PuzzleInput.distance Color.Orange Color.Blue
-#eval PuzzleInput.distance Color.Red Color.Red
-#eval PuzzleInput.distance Color.Blue Color.Violet
-#eval PuzzleInput.distance Color.Violet Color.Blue
+-- def PuzzleInput.distance (current : Position) (next : Position) : Int :=
+--   Int.natAbs (6 - (current.idx - next.idx : Fin 6))
+
+#eval Color.distance Color.Red Color.Orange
+#eval Color.distance Color.Orange Color.Blue
+#eval Color.distance Color.Red Color.Red
+#eval Color.distance Color.Blue Color.Violet
+#eval Color.distance Color.Violet Color.Blue
 
 
 
 -- maps program × current state × accumulator to (new state, dist)
 def totalDistance' : List Color → Position → Distance → (Position × Distance)
   | [], pos, acc => (pos, acc)
-  | x::xs, pos, acc => totalDistance' xs x (acc + PuzzleInput.distance pos x)
+  | x::xs, pos, acc => totalDistance' xs x (acc + pos.distance x)
     
 def PuzzleInput.totalDistance (p : PuzzleInput) : Distance :=
   let (_, dist) := totalDistance' p.program Color.Red 0
@@ -88,10 +92,10 @@ def maxDistanceSum' :  List Color → Position → Distance
   | x::xs, pos =>
       let list := x::xs
       let h : list ≠ [] := by simp
-      let idx := list.maxIdxOn (PuzzleInput.distance pos ·) h
+      let idx := list.maxIdxOn pos.distance h
       have hi : idx < list.length := List.maxIdxOn_lt_length h
       let bestMove := list[idx]
-      let dist := PuzzleInput.distance pos bestMove
+      let dist := pos.distance bestMove
       let remainder := list.eraseIdx idx
 
       have hlen : remainder.length < list.length := by
