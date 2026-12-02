@@ -80,12 +80,35 @@ def PuzzleInput.totalDistance (p : PuzzleInput) : Distance :=
   let (_, dist) := totalDistance' p.program Color.Red 0
   dist
 
+-- def List.argMaxAndMax (xs : List α) (f : α → Int) : (α × Nat) :=
+--   let bla := xs.maxIdxOn? 
+
+def maxDistanceSum' :  List Color → Position → Distance
+  | [], _ => 0
+  | x::xs, pos =>
+      let list := x::xs
+      let h : list ≠ [] := by simp
+      let idx := list.maxIdxOn (PuzzleInput.distance pos ·) h
+      have hi : idx < list.length := List.maxIdxOn_lt_length h
+      let bestMove := list[idx]
+      let dist := PuzzleInput.distance pos bestMove
+      let remainder := list.eraseIdx idx
+
+      have hlen : remainder.length < list.length := by
+        rw [List.length_eraseIdx_of_lt hi]
+        omega
+
+      dist + maxDistanceSum' remainder bestMove
+termination_by l _ => l.length
+
+def PuzzleInput.maxDistance (p : PuzzleInput) : Int :=
+  maxDistanceSum' p.program Color.Red
 
 def PuzzleInput.solve1 (puzzle : PuzzleInput) : Int :=
   puzzle.totalDistance 
 
 def PuzzleInput.solve2 (puzzle : PuzzleInput) : Int :=
-  0
+  puzzle.maxDistance 
 
 def main (args : List String): IO Unit := do
   let isTest := args[0]?.isEqSome "--test"
