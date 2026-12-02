@@ -20,7 +20,7 @@ instance : ToString Color where
   | .blue => "b"
   | .violet => "v"
 
-def Color.fromChar : Char -> Option Color
+def Color.fromChar? : Char -> Option Color
   | 'r' => Color.red
   | 'o' => Color.orange
   | 'y' => Color.yellow
@@ -37,7 +37,7 @@ instance : ToString PuzzleInput where
   toString := toString ∘ PuzzleInput.program
 
 def PuzzleInput.parse (input : String) : PuzzleInput :=
-  let program := input.chars.filterMap Color.fromChar
+  let program := input.chars.filterMap Color.fromChar?
   ⟨ program.toList ⟩
 
 def waypoint (n : Fin 6) : Color :=
@@ -67,11 +67,11 @@ def Color.distance (self next : Color) : Nat :=
 -- def PuzzleInput.distance (current : Position) (next : Position) : Int :=
 --   Int.natAbs (6 - (current.idx - next.idx : Fin 6))
 
-#eval Color.distance Color.red Color.orange
-#eval Color.distance Color.orange Color.blue
-#eval Color.distance Color.red Color.red
-#eval Color.distance Color.blue Color.violet
-#eval Color.distance Color.violet Color.blue
+#guard Color.distance Color.red Color.orange == 1
+#guard Color.distance Color.orange Color.blue == 3
+#guard Color.distance Color.red Color.red == 6
+#guard Color.distance Color.blue Color.violet == 1
+#guard Color.distance Color.violet Color.blue == 5
 
 
 
