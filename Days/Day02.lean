@@ -2,31 +2,105 @@ import Aoc2026
 
 def day := 2
 
-structure PuzzleInput where
+inductive Color
+| Red
+| Orange
+| Yellow
+| Green
+| Blue
+| Violet
 deriving Repr
 
+instance : ToString Color where
+  toString
+  | Color.Red => "r"
+  | Color.Orange=> "o"
+  | Color.Yellow => "y"
+  | Color.Green => "g"
+  | Color.Blue => "b"
+  | Color.Violet => "v"
+
+def Color.fromChar : Char -> Option Color
+  | 'r' => Color.Red
+  | 'o' => Color.Orange
+  | 'y' => Color.Yellow
+  | 'g' => Color.Green
+  | 'b' => Color.Blue
+  | 'v' => Color.Violet
+  | _ => none
+
+structure PuzzleInput where
+  program : List Color
+deriving Repr 
+
 instance : ToString PuzzleInput where
-  toString pi := sorry
+  toString := toString ∘ PuzzleInput.program
 
 def PuzzleInput.parse (input : String) : PuzzleInput :=
-  sorry
+  let program := input.chars.filterMap Color.fromChar
+  ⟨ program.toList ⟩
+
+def waypoint (n : Fin 6) : Color :=
+  match n with
+  | 0 => Color.Red
+  | 1 => Color.Orange
+  | 2 => Color.Yellow
+  | 3 => Color.Green
+  | 4 => Color.Blue 
+  | 5 => Color.Violet
+
+def Color.idx : Color → Fin 6
+  | Color.Red => 0
+  | Color.Orange => 1
+  | Color.Yellow => 2
+  | Color.Green => 3
+  | Color.Blue  => 4
+  | Color.Violet => 5
+
+abbrev Position := Color
+abbrev Distance := Int
+
+def PuzzleInput.distance (current : Position) (next : Position) : Int :=
+  Int.natAbs (6 - (current.idx - next.idx : Fin 6))
+
+#eval PuzzleInput.distance Color.Red Color.Orange
+#eval PuzzleInput.distance Color.Orange Color.Blue
+#eval PuzzleInput.distance Color.Red Color.Red
+#eval PuzzleInput.distance Color.Blue Color.Violet
+#eval PuzzleInput.distance Color.Violet Color.Blue
+
+
+
+-- maps program × current state × accumulator to (new state, dist)
+def totalDistance' : List Color → Position → Distance → (Position × Distance)
+  | [], pos, acc => (pos, acc)
+  | x::xs, pos, acc => totalDistance' xs x (acc + PuzzleInput.distance pos x)
+    
+def PuzzleInput.totalDistance (p : PuzzleInput) : Distance :=
+  let (_, dist) := totalDistance' p.program Color.Red 0
+  dist
 
 
 def PuzzleInput.solve1 (puzzle : PuzzleInput) : Int :=
-  0
+  puzzle.totalDistance 
 
 def PuzzleInput.solve2 (puzzle : PuzzleInput) : Int :=
   0
 
 def main (args : List String): IO Unit := do
+  let isTest := args[0]?.isEqSome "--test"
   let filename := 
-    if args[0]?.isEqSome "--test"
+    if isTest
     then sampleFileName day
     else inputFileName day
 
   let handle ← IO.FS.Handle.mk filename IO.FS.Mode.read
   let content <- handle.readToEnd
   let puzzle := PuzzleInput.parse content
+
+  if isTest
+  then
+    IO.println puzzle
 
   let solution1 := puzzle.solve1
   IO.println solution1
