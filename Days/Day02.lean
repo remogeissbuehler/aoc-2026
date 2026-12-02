@@ -13,12 +13,12 @@ deriving Repr
 
 instance : ToString Color where
   toString
-  | Color.red => "r"
-  | Color.orange=> "o"
-  | Color.yellow => "y"
-  | Color.green => "g"
-  | Color.blue => "b"
-  | Color.violet => "v"
+  | .red => "r"
+  | .orange=> "o"
+  | .yellow => "y"
+  | .green => "g"
+  | .blue => "b"
+  | .violet => "v"
 
 def Color.fromChar : Char -> Option Color
   | 'r' => Color.red
@@ -42,20 +42,20 @@ def PuzzleInput.parse (input : String) : PuzzleInput :=
 
 def waypoint (n : Fin 6) : Color :=
   match n with
-  | 0 => Color.red
-  | 1 => Color.orange
-  | 2 => Color.yellow
-  | 3 => Color.green
-  | 4 => Color.blue 
-  | 5 => Color.violet
+  | 0 => .red
+  | 1 => .orange
+  | 2 => .yellow
+  | 3 => .green
+  | 4 => .blue 
+  | 5 => .violet
 
 def Color.idx : Color → Fin 6
-  | Color.red => 0
-  | Color.orange => 1
-  | Color.yellow => 2
-  | Color.green => 3
-  | Color.blue  => 4
-  | Color.violet => 5
+  | .red => 0
+  | .orange => 1
+  | .yellow => 2
+  | .green => 3
+  | .blue  => 4
+  | .violet => 5
 
 abbrev Position := Color
 abbrev Distance := Int
