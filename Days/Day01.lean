@@ -1,6 +1,6 @@
 import Aoc2026
 
-def filename := "data/input/01.txt"
+def day := 1
 
 structure PuzzleInput where
   ids : List Int
@@ -39,14 +39,32 @@ def PuzzleInput.top3 (puzzle : PuzzleInput) : List Int :=
 
   ids.take 3
 
+def PuzzleInput.bottom3 (puzzle : PuzzleInput) : List Int :=
+  let counts := countElements puzzle.ids
+  let sorted := counts.mergeSort (fun l r => l.snd <= r.snd)
+  let ids := sorted.map Prod.fst
+
+  ids.take 3
+
 def PuzzleInput.solve1 (puzzle : PuzzleInput) : Int :=
   puzzle.top3.foldl (· * ·) 1
 
-def main : IO Unit := do
+def PuzzleInput.solve2 (puzzle : PuzzleInput) : Int :=
+  puzzle.bottom3.foldl (· * ·) 1
+
+def main (args : List String): IO Unit := do
+  let filename := 
+    if args[0]?.isEqSome "--test"
+    then sampleFileName day
+    else inputFileName day
+
   let handle ← IO.FS.Handle.mk filename IO.FS.Mode.read
   let content <- handle.readToEnd
   -- IO.println (content.splitOn "\n")
   let puzzle := PuzzleInput.parse content
-  let solution := puzzle.solve1
 
-  IO.print solution
+  let solution1 := puzzle.solve1
+  IO.println solution1
+
+  let solution2 := puzzle.solve2
+  IO.println solution2
