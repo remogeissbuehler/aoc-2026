@@ -12,3 +12,7 @@ root = "Days.Day01"
 [[lean_exe]]
 name = "2"
 root = "Days.Day02"
+
+[[lean_exe]]
+name = "3"
+root = "Days.Day03"
